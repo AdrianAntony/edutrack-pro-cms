@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - EduTrack Pro{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card">
+    <div class="auth-brand">
+        <i class="bi bi-mortarboard-fill"></i>
+        <h1>EduTrack Pro</h1>
+        <p>Sign in to your account</p>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Invalid username or password. Please try again.
+    </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="id_username" class="form-label">Username</label>
+            {{ form.username }}
+        </div>
+        <div class="mb-3">
+            <label for="id_password" class="form-label">Password</label>
+            {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary-custom w-100 py-2">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        Don't have an account? <a href="{% url 'accounts:register' %}">Create one</a>
+    </div>
+</div>
+{% endblock %}

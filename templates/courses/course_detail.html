@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title|default:'Course' }} - EduTrack Pro{% endblock %}
+{% block page_title %}Course Details{% endblock %}
+
+{% block content %}
+<div class="detail-header animate-in">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <span class="badge-role badge-instructor mb-2" style="font-size:0.75rem;">{{ course.code }}</span>
+            <h2>{{ course.title }}</h2>
+            <p style="color:var(--gray-500);max-width:600px;">{{ course.description }}</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            {% if user.role == 'student' %}
+                {% if is_enrolled %}
+                    <a href="{% url 'courses:course_unenrol' pk=course.pk %}" class="btn btn-danger-custom btn-sm-custom" onclick="return confirm('Are you sure you want to unenrol?')">
+                        <i class="bi bi-x-circle"></i> Unenrol
+                    </a>
+                {% else %}
+                    <a href="{% url 'courses:course_enrol' pk=course.pk %}" class="btn btn-success-custom">
+                        <i class="bi bi-plus-circle"></i> Enrol in Course
+                    </a>
+                {% endif %}
+            {% endif %}
+            {% if user == course.instructor %}
+                <a href="{% url 'courses:course_edit' pk=course.pk %}" class="btn btn-outline-custom btn-sm-custom">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'assignments:assignment_create' course_pk=course.pk %}" class="btn btn-primary-custom btn-sm-custom">
+                    <i class="bi bi-plus-lg"></i> New Assignment
+                </a>
+                <a href="{% url 'courses:add_material' pk=course.pk %}" class="btn btn-outline-custom btn-sm-custom">
+                    <i class="bi bi-upload"></i> Add Material
+                </a>
+                <a href="{% url 'courses:add_announcement' pk=course.pk %}" class="btn btn-outline-custom btn-sm-custom">
+                    <i class="bi bi-megaphone"></i> Announcement
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="detail-meta">
+        <div class="detail-meta-item">
+            <i class="bi bi-person"></i>
+            {{ course.instructor.get_full_name|default:course.instructor.username }}
+        </div>
+        <div class="detail-meta-item">
+            <i class="bi bi-people"></i>
+            {{ course.enrolled_count }} / {{ course.max_students }} students
+        </div>
+        <div class="detail-meta-item">
+            <i class="bi bi-star"></i>
+            {{ course.credits }} Credits
+        </div>
+        <div class="detail-meta-item">
+            <i class="bi bi-tag"></i>
+            {{ course.category }}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Assignments -->
+    <div class="col-lg-8">
+        <div class="card animate-in">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-text me-2"></i>Assignments</span>
+                <a href="{% url 'assignments:assignment_list' course_pk=course.pk %}" class="btn btn-sm-custom btn-outline-custom">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if course.assignments.all %}
+                <div class="list-group list-group-flush">
+                    {% for assignment in course.assignments.all %}
+                    <a href="{% url 'assignments:assignment_detail' pk=assignment.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 px-4">
+                        <div>
+                            <div class="fw-semibold" style="color:var(--gray-900);">{{ assignment.title }}</div>
+                            <small class="text-muted">Due: {{ assignment.due_date|date:"M d, Y H:i" }} &bull; Max: {{ assignment.max_marks }} marks</small>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-file-earmark-x"></i>
+                    <p>No assignments yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Announcements -->
+        {% if announcements %}
+        <div class="card mt-4 animate-in">
+            <div class="card-header">
+                <i class="bi bi-megaphone me-2"></i>Announcements
+            </div>
+            <div class="card-body">
+                {% for ann in announcements %}
+                <div class="announcement-item">
+                    <h4>{{ ann.title }}</h4>
+                    <p>{{ ann.content }}</p>
+                    <div class="meta">
+                        <i class="bi bi-person me-1"></i>{{ ann.author.get_full_name|default:ann.author.username }} &bull;
+                        <i class="bi bi-clock me-1"></i>{{ ann.created_at|date:"M d, Y H:i" }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-lg-4">
+        <!-- Materials -->
+        <div class="card animate-in">
+            <div class="card-header">
+                <i class="bi bi-folder me-2"></i>Course Materials
+            </div>
+            <div class="card-body p-0">
+                {% if materials %}
+                <div class="list-group list-group-flush">
+                    {% for material in materials %}
+                    <a href="{{ material.file.url }}" class="list-group-item list-group-item-action py-3 px-4" target="_blank">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-file-earmark-arrow-down me-2" style="color:var(--primary-500);"></i>
+                            <div>
+                                <div class="fw-semibold" style="font-size:0.9rem;color:var(--gray-900);">{{ material.title }}</div>
+                                <small class="text-muted">{{ material.uploaded_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <p>No materials uploaded yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Enrolled Students (Instructor view) -->
+        {% if user == course.instructor or user.role == 'admin' %}
+        <div class="card mt-4 animate-in">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-2"></i>Students</span>
+                <span class="badge bg-primary rounded-pill">{{ enrolled_students|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                {% if enrolled_students %}
+                <div class="list-group list-group-flush">
+                    {% for enrol in enrolled_students %}
+                    <div class="list-group-item py-2 px-4 d-flex align-items-center">
+                        <div style="width:32px;height:32px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;margin-right:0.75rem;font-size:0.8rem;color:var(--gray-600);">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;">{{ enrol.student.get_full_name|default:enrol.student.username }}</div>
+                            <small class="text-muted">{{ enrol.enrolled_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-3">
+                    <p>No students enrolled yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Grades Overview (Instructor) -->
+        {% if user == course.instructor %}
+        <div class="card mt-4 animate-in">
+            <div class="card-header">
+                <i class="bi bi-trophy me-2"></i>Grades
+            </div>
+            <div class="card-body">
+                <a href="{% url 'grades:course_grades' course_pk=course.pk %}" class="btn btn-outline-custom w-100">
+                    <i class="bi bi-bar-chart"></i> View Course Grades
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

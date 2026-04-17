@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}My Grades - EduTrack Pro{% endblock %}
+{% block page_title %}My Grades{% endblock %}
+
+{% block content %}
+<!-- Overall Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ grades|length }}</h3>
+                <p>Total Grades</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ overall_percentage }}%</h3>
+                <p>Overall Score</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-calculator"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_marks|floatformat:1 }} / {{ total_max }}</h3>
+                <p>Total Marks</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if grades %}
+<div class="card animate-in">
+    <div class="card-header">
+        <i class="bi bi-trophy me-2"></i>Grade Details
+    </div>
+    <div class="card-body p-0">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Course</th>
+                    <th>Marks</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>Graded On</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grade in grades %}
+                <tr>
+                    <td class="fw-semibold">{{ grade.assignment.title }}</td>
+                    <td>
+                        <span class="badge-role badge-instructor" style="font-size:0.7rem;">{{ grade.assignment.course.code }}</span>
+                    </td>
+                    <td class="fw-bold" style="color:var(--primary-600);">{{ grade.marks }} / {{ grade.assignment.max_marks }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress-custom" style="width:80px;">
+                                <div class="progress-custom-bar" style="width:{{ grade.percentage }}%"></div>
+                            </div>
+                            <span style="font-size:0.85rem;">{{ grade.percentage }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="grade-badge grade-{{ grade.letter_grade|lower|first }}">{{ grade.letter_grade }}</span>
+                    </td>
+                    <td><small class="text-muted">{{ grade.graded_at|date:"M d, Y" }}</small></td>
+                    <td><small>{{ grade.feedback|truncatewords:8|default:"-" }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-trophy"></i>
+    <h3>No grades yet</h3>
+    <p>Your grades will appear here once instructors have graded your submissions.</p>
+</div>
+{% endif %}
+{% endblock %}

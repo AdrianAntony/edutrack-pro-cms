@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Submissions - {{ assignment.title }} - EduTrack Pro{% endblock %}
+{% block page_title %}Submissions{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2 class="section-title">{{ assignment.title }}</h2>
+        <p style="color:var(--gray-500);font-size:0.9rem;">{{ course.code }} &bull; {{ submissions|length }} submission{{ submissions|length|pluralize }}</p>
+    </div>
+</div>
+
+{% if submissions %}
+<div class="card animate-in">
+    <div class="card-body p-0">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Comment</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td class="fw-semibold">{{ sub.student.get_full_name|default:sub.student.username }}</td>
+                    <td>{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if sub.is_late %}
+                            <span class="badge-status badge-late">Late</span>
+                        {% else %}
+                            <span class="badge-status badge-submitted">On Time</span>
+                        {% endif %}
+                    </td>
+                    <td><small>{{ sub.comment|truncatewords:10|default:"-" }}</small></td>
+                    <td>
+                        {% if sub.grade %}
+                            <span class="fw-bold" style="color:var(--primary-600);">{{ sub.grade.marks }}/{{ assignment.max_marks }}</span>
+                            <span class="grade-badge grade-{{ sub.grade.letter_grade|lower|first }}" style="width:auto;height:auto;padding:1px 6px;font-size:0.65rem;margin-left:4px;">{{ sub.grade.letter_grade }}</span>
+                        {% else %}
+                            <span class="badge-status badge-pending">Not graded</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ sub.file.url }}" target="_blank" class="btn btn-outline-custom btn-sm-custom" title="Download">
+                                <i class="bi bi-download"></i>
+                            </a>
+                            <a href="{% url 'grades:grade_submission' submission_pk=sub.pk %}" class="btn btn-primary-custom btn-sm-custom">
+                                {% if sub.grade %}Edit Grade{% else %}Grade{% endif %}
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <h3>No submissions yet</h3>
+    <p>No students have submitted this assignment.</p>
+</div>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{% url 'courses:course_detail' pk=course.pk %}" class="btn btn-outline-custom">
+        <i class="bi bi-arrow-left"></i> Back to Course
+    </a>
+</div>
+{% endblock %}

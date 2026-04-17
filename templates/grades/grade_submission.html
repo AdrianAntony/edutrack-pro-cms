@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Grade Submission - EduTrack Pro{% endblock %}
+{% block page_title %}Grade Submission{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="form-card animate-in">
+            <h2>{% if existing_grade %}Update{% else %}Assign{% endif %} Grade</h2>
+            <p class="form-subtitle">
+                <strong>{{ assignment.title }}</strong> &mdash; {{ course.code }}<br>
+                <small class="text-muted">Student: {{ submission.student.get_full_name|default:submission.student.username }}</small>
+            </p>
+
+            <div class="p-3 rounded mb-4" style="background:var(--gray-50);border:1px solid var(--gray-200);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">Submission Details</span>
+                    {% if submission.is_late %}
+                        <span class="badge-status badge-late">Late Submission</span>
+                    {% else %}
+                        <span class="badge-status badge-submitted">On Time</span>
+                    {% endif %}
+                </div>
+                <p class="mb-1"><small><strong>Submitted:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</small></p>
+                {% if submission.comment %}
+                    <p class="mb-1"><small><strong>Comment:</strong> {{ submission.comment }}</small></p>
+                {% endif %}
+                <a href="{{ submission.file.url }}" target="_blank" class="btn btn-outline-custom btn-sm-custom mt-2">
+                    <i class="bi bi-download"></i> Download Submission
+                </a>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_marks" class="form-label">Marks (out of {{ assignment.max_marks }})</label>
+                    {{ form.marks }}
+                    {% for error in form.marks.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_feedback" class="form-label">Feedback</label>
+                    {{ form.feedback }}
+                    {% for error in form.feedback.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-check-lg"></i> {% if existing_grade %}Update{% else %}Submit{% endif %} Grade
+                    </button>
+                    <a href="{% url 'assignments:view_submissions' pk=assignment.pk %}" class="btn btn-outline-custom">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

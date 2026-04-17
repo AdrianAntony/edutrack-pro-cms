@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} - EduTrack Pro{% endblock %}
+{% block page_title %}Assignment Details{% endblock %}
+
+{% block content %}
+<div class="detail-header animate-in">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <span class="badge-role badge-instructor mb-2" style="font-size:0.75rem;">{{ course.code }}</span>
+            <h2>{{ assignment.title }}</h2>
+            <p style="color:var(--gray-600);margin-top:0.5rem;">{{ assignment.description }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if user.role == 'student' %}
+                <a href="{% url 'assignments:submit_assignment' pk=assignment.pk %}" class="btn btn-primary-custom">
+                    <i class="bi bi-upload"></i> {% if submission %}Resubmit{% else %}Submit{% endif %}
+                </a>
+            {% endif %}
+            {% if user == course.instructor %}
+                <a href="{% url 'assignments:view_submissions' pk=assignment.pk %}" class="btn btn-primary-custom">
+                    <i class="bi bi-eye"></i> View Submissions
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="detail-meta">
+        <div class="detail-meta-item">
+            <i class="bi bi-calendar-event"></i>
+            Due: {{ assignment.due_date|date:"M d, Y H:i" }}
+        </div>
+        <div class="detail-meta-item">
+            <i class="bi bi-trophy"></i>
+            Max Marks: {{ assignment.max_marks }}
+        </div>
+        <div class="detail-meta-item">
+            <i class="bi bi-clock"></i>
+            Created: {{ assignment.created_at|date:"M d, Y" }}
+        </div>
+    </div>
+</div>
+
+{% if assignment.file %}
+<div class="card mb-4 animate-in">
+    <div class="card-body">
+        <i class="bi bi-file-earmark-arrow-down me-2" style="color:var(--primary-500);"></i>
+        <a href="{{ assignment.file.url }}" target="_blank" class="fw-semibold">Download Assignment File</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Student's Own Submission -->
+{% if user.role == 'student' and submission %}
+<div class="card animate-in">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-check me-2"></i>Your Submission</span>
+        {% if submission.is_late %}
+            <span class="badge-status badge-late">Late Submission</span>
+        {% else %}
+            <span class="badge-status badge-submitted">Submitted</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Submitted:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+                {% if submission.comment %}
+                    <p><strong>Comment:</strong> {{ submission.comment }}</p>
+                {% endif %}
+                <a href="{{ submission.file.url }}" target="_blank" class="btn btn-outline-custom btn-sm-custom">
+                    <i class="bi bi-download"></i> Download File
+                </a>
+            </div>
+            <div class="col-md-6">
+                {% if submission.grade %}
+                <div class="p-3 rounded" style="background:var(--gray-50);">
+                    <h4 style="font-size:1rem;font-weight:700;margin-bottom:0.5rem;">Grade</h4>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="grade-badge grade-{{ submission.grade.letter_grade|lower|first }}">{{ submission.grade.letter_grade }}</span>
+                        <div>
+                            <div class="fw-bold" style="font-size:1.25rem;color:var(--gray-900);">{{ submission.grade.marks }} / {{ assignment.max_marks }}</div>
+                            <small class="text-muted">{{ submission.grade.percentage }}%</small>
+                        </div>
+                    </div>
+                    {% if submission.grade.feedback %}
+                        <div class="mt-3 p-2 rounded" style="background:white;border:1px solid var(--gray-200);">
+                            <small class="text-muted d-block mb-1">Feedback:</small>
+                            {{ submission.grade.feedback }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="text-center py-3" style="color:var(--gray-400);">
+                    <i class="bi bi-hourglass-split d-block" style="font-size:2rem;margin-bottom:0.5rem;"></i>
+                    <p>Awaiting grading</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Instructor View: All Submissions -->
+{% if submissions %}
+<div class="card animate-in">
+    <div class="card-header">
+        <i class="bi bi-people me-2"></i>All Submissions ({{ submissions|length }})
+    </div>
+    <div class="card-body p-0">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td class="fw-semibold">{{ sub.student.get_full_name|default:sub.student.username }}</td>
+                    <td>{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if sub.is_late %}
+                            <span class="badge-status badge-late">Late</span>
+                        {% else %}
+                            <span class="badge-status badge-submitted">On Time</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sub.grade %}
+                            <span class="fw-bold">{{ sub.grade.marks }}/{{ assignment.max_marks }}</span>
+                        {% else %}
+                            <span class="badge-status badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ sub.file.url }}" target="_blank" class="btn btn-outline-custom btn-sm-custom">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        <a href="{% url 'grades:grade_submission' submission_pk=sub.pk %}" class="btn btn-primary-custom btn-sm-custom">
+                            <i class="bi bi-pencil"></i> Grade
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{% url 'courses:course_detail' pk=course.pk %}" class="btn btn-outline-custom">
+        <i class="bi bi-arrow-left"></i> Back to Course
+    </a>
+</div>
+{% endblock %}

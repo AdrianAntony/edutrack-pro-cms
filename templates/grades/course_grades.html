@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Course Grades - {{ course.title }} - EduTrack Pro{% endblock %}
+{% block page_title %}Course Grades{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2 class="section-title">{{ course.code }} - {{ course.title }}</h2>
+        <p style="color:var(--gray-500);font-size:0.9rem;">All grades for this course</p>
+    </div>
+</div>
+
+{% if grades %}
+<div class="card animate-in">
+    <div class="card-body p-0">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Assignment</th>
+                    <th>Marks</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>Graded On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grade in grades %}
+                <tr>
+                    <td class="fw-semibold">{{ grade.student.get_full_name|default:grade.student.username }}</td>
+                    <td>{{ grade.assignment.title }}</td>
+                    <td class="fw-bold" style="color:var(--primary-600);">{{ grade.marks }} / {{ grade.assignment.max_marks }}</td>
+                    <td>{{ grade.percentage }}%</td>
+                    <td>
+                        <span class="grade-badge grade-{{ grade.letter_grade|lower|first }}">{{ grade.letter_grade }}</span>
+                    </td>
+                    <td><small class="text-muted">{{ grade.graded_at|date:"M d, Y" }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-trophy"></i>
+    <h3>No grades yet</h3>
+    <p>Grade submissions to see them listed here.</p>
+</div>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{% url 'courses:course_detail' pk=course.pk %}" class="btn btn-outline-custom">
+        <i class="bi bi-arrow-left"></i> Back to Course
+    </a>
+</div>
+{% endblock %}

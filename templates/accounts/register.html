@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - EduTrack Pro{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card" style="max-width: 520px;">
+    <div class="auth-brand">
+        <i class="bi bi-mortarboard-fill"></i>
+        <h1>EduTrack Pro</h1>
+        <p>Create your account</p>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <div>
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="id_first_name" class="form-label">First Name</label>
+                {{ form.first_name }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="id_last_name" class="form-label">Last Name</label>
+                {{ form.last_name }}
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="id_username" class="form-label">Username</label>
+            {{ form.username }}
+        </div>
+        <div class="mb-3">
+            <label for="id_email" class="form-label">Email</label>
+            {{ form.email }}
+        </div>
+        <div class="mb-3">
+            <label for="id_role" class="form-label">Role</label>
+            {{ form.role }}
+        </div>
+        <div class="mb-3">
+            <label for="id_password1" class="form-label">Password</label>
+            {{ form.password1 }}
+        </div>
+        <div class="mb-3">
+            <label for="id_password2" class="form-label">Confirm Password</label>
+            {{ form.password2 }}
+        </div>
+        <button type="submit" class="btn btn-primary-custom w-100 py-2">
+            <i class="bi bi-person-plus-fill"></i> Create Account
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>
+    </div>
+</div>
+{% endblock %}

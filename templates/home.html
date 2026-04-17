@@ -1,0 +1,1116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EduTrack Pro - Smart Course Management System for modern education. Manage courses, assignments, and grades seamlessly.">
+    <title>EduTrack Pro — Smart Course Management System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+            --accent: #10b981;
+            --accent-dark: #059669;
+            --warm: #f97316;
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --white: #ffffff;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--white);
+            background: var(--bg-dark);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ===== Navbar ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 1.25rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 0.75rem 0;
+        }
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .nav-brand i {
+            font-size: 1.6rem;
+            color: var(--primary-light);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--gray-400);
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--white); }
+
+        .nav-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--gray-300);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.07);
+            color: var(--white);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--primary-glow);
+        }
+
+        .btn-large {
+            padding: 0.85rem 2rem;
+            font-size: 1rem;
+            border-radius: 12px;
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 5rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-bg .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+        }
+
+        .hero-bg .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: -10%;
+            right: -5%;
+            animation: orbFloat1 15s ease-in-out infinite;
+        }
+
+        .hero-bg .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: var(--accent);
+            bottom: 0;
+            left: -5%;
+            animation: orbFloat2 18s ease-in-out infinite;
+        }
+
+        .hero-bg .orb-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--warm);
+            top: 40%;
+            left: 50%;
+            opacity: 0.2;
+            animation: orbFloat3 12s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-40px, 30px); }
+        }
+        @keyframes orbFloat2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -40px); }
+        }
+        @keyframes orbFloat3 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, 20px); }
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: var(--primary-light);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.75rem;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .hero-badge .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5.5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.25rem;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light), var(--accent), var(--primary-light));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--gray-400);
+            max-width: 580px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            justify-content: center;
+            margin-top: 4rem;
+            animation: fadeInUp 0.6s ease-out 0.5s both;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat h3 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--white);
+        }
+
+        .hero-stat p {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            margin: 0;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Features ===== */
+        .features {
+            padding: 7rem 0;
+            position: relative;
+        }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary-light);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--gray-400);
+            max-width: 550px;
+            line-height: 1.7;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header .section-subtitle {
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(99, 102, 241, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-icon.purple {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-light);
+        }
+
+        .feature-icon.green {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+        }
+
+        .feature-icon.orange {
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--warm);
+        }
+
+        .feature-icon.blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .feature-icon.pink {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        /* ===== Architecture ===== */
+        .architecture {
+            padding: 7rem 0;
+            background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.03), transparent);
+        }
+
+        .arch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .arch-visual {
+            position: relative;
+        }
+
+        .arch-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .arch-layer {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+        }
+
+        .arch-layer:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.2);
+            transform: translateX(8px);
+        }
+
+        .arch-layer-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .arch-layer h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .arch-layer p {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .arch-connector {
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(180deg, var(--primary), transparent);
+            margin: 0 auto;
+        }
+
+        .arch-info h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .arch-info p {
+            color: var(--gray-400);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .arch-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .arch-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--gray-300);
+        }
+
+        .arch-list li i {
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        /* ===== Roles ===== */
+        .roles {
+            padding: 7rem 0;
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .role-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .role-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1.25rem;
+        }
+
+        .role-avatar.student {
+            background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.05));
+            color: var(--accent);
+        }
+
+        .role-avatar.instructor {
+            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(99,102,241,0.05));
+            color: var(--primary-light);
+        }
+
+        .role-avatar.admin {
+            background: linear-gradient(135deg, rgba(249,115,22,0.2), rgba(249,115,22,0.05));
+            color: var(--warm);
+        }
+
+        .role-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .role-card p {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+
+        .role-features {
+            list-style: none;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .role-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            color: var(--gray-300);
+        }
+
+        .role-features li i {
+            color: var(--accent);
+            font-size: 0.75rem;
+        }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            padding: 7rem 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(16,185,129,0.08));
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(99,102,241,0.08) 0%, transparent 50%);
+        }
+
+        .cta-card h2 {
+            font-size: clamp(1.75rem, 3vw, 2.25rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .cta-card p {
+            color: var(--gray-400);
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .cta-card .hero-ctas {
+            position: relative;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 3rem 0;
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .footer-brand i {
+            color: var(--primary-light);
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+
+        .footer-stack {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .footer-stack-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        /* ===== Mobile Menu ===== */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 991px) {
+            .arch-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .roles-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+        }
+
+        @media (max-width: 768px) {
+            .features-grid { grid-template-columns: 1fr; }
+            .hero-stats { gap: 2rem; }
+            .footer-content { flex-direction: column; gap: 1.5rem; text-align: center; }
+            .footer-stack { flex-wrap: wrap; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-stats { flex-direction: column; gap: 1rem; }
+            .hero-ctas { flex-direction: column; align-items: center; }
+            .btn-large { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="/" class="nav-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>EduTrack Pro</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#roles">Roles</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Sign In</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">Get Started</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="bi bi-list"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="hero-grid"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    Smart Course Management System
+                </div>
+                <h1>
+                    Manage Education<br>
+                    <span class="gradient-text">Smarter & Faster</span>
+                </h1>
+                <p>
+                    EduTrack Pro streamlines course enrolment, assignment handling, grading, and communication
+                    — all in one unified platform built with Django.
+                </p>
+                <div class="hero-ctas">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-large">
+                        <i class="bi bi-rocket-takeoff"></i> Get Started Free
+                    </a>
+                    <a href="#features" class="btn btn-ghost btn-large">
+                        <i class="bi bi-play-circle"></i> Explore Features
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <h3>5+</h3>
+                        <p>Core Modules</p>
+                    </div>
+                    <div class="hero-stat">
+                        <h3>3</h3>
+                        <p>User Roles</p>
+                    </div>
+                    <div class="hero-stat">
+                        <h3>100%</h3>
+                        <p>Responsive</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><i class="bi bi-grid-fill"></i> Core Features</div>
+                <h2 class="section-title">Everything You Need</h2>
+                <p class="section-subtitle">
+                    A comprehensive set of tools designed to power educational institutions from enrolment to graduation.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon purple"><i class="bi bi-shield-lock-fill"></i></div>
+                    <h3>Authentication & Access Control</h3>
+                    <p>Secure registration, login, and role-based permissions for students, instructors, and admins.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon green"><i class="bi bi-book-fill"></i></div>
+                    <h3>Course Management</h3>
+                    <p>Create courses, manage enrolments, upload materials, and post announcements effortlessly.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon orange"><i class="bi bi-file-earmark-arrow-up-fill"></i></div>
+                    <h3>Assignment System</h3>
+                    <p>Create assignments with deadlines, accept student submissions, and track completion status.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon blue"><i class="bi bi-trophy-fill"></i></div>
+                    <h3>Grading & Feedback</h3>
+                    <p>Assign marks, provide written feedback, and generate letter grades automatically.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon pink"><i class="bi bi-bell-fill"></i></div>
+                    <h3>Notification Alerts</h3>
+                    <p>Real-time internal alerts for enrolments, submissions, grades, and announcements.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon purple"><i class="bi bi-grid-1x2-fill"></i></div>
+                    <h3>Role-Based Dashboards</h3>
+                    <p>Each role has a tailored dashboard displaying relevant stats, actions, and insights.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="architecture" id="architecture">
+        <div class="container">
+            <div class="arch-grid">
+                <div class="arch-visual">
+                    <div class="arch-stack">
+                        <div class="arch-layer">
+                            <div class="arch-layer-icon" style="background:rgba(99,102,241,0.15);color:var(--primary-light);">
+                                <i class="bi bi-browser-chrome"></i>
+                            </div>
+                            <div>
+                                <h4>Web Interface</h4>
+                                <p>HTML, CSS, JavaScript &middot; Django Templates</p>
+                            </div>
+                        </div>
+                        <div class="arch-connector"></div>
+                        <div class="arch-layer">
+                            <div class="arch-layer-icon" style="background:rgba(16,185,129,0.15);color:var(--accent);">
+                                <i class="bi bi-layers-fill"></i>
+                            </div>
+                            <div>
+                                <h4>Application Modules</h4>
+                                <p>Auth &middot; Courses &middot; Assignments &middot; Grades &middot; Notifications</p>
+                            </div>
+                        </div>
+                        <div class="arch-connector"></div>
+                        <div class="arch-layer">
+                            <div class="arch-layer-icon" style="background:rgba(249,115,22,0.15);color:var(--warm);">
+                                <i class="bi bi-gear-fill"></i>
+                            </div>
+                            <div>
+                                <h4>Business Logic Layer</h4>
+                                <p>Django Views &middot; Forms &middot; Decorators</p>
+                            </div>
+                        </div>
+                        <div class="arch-connector"></div>
+                        <div class="arch-layer">
+                            <div class="arch-layer-icon" style="background:rgba(59,130,246,0.15);color:#60a5fa;">
+                                <i class="bi bi-database-fill"></i>
+                            </div>
+                            <div>
+                                <h4>Database</h4>
+                                <p>SQLite &middot; Django ORM</p>
+                            </div>
+                        </div>
+                        <div class="arch-connector"></div>
+                        <div class="arch-layer">
+                            <div class="arch-layer-icon" style="background:rgba(236,72,153,0.15);color:#f472b6;">
+                                <i class="bi bi-cloud-fill"></i>
+                            </div>
+                            <div>
+                                <h4>Deployment</h4>
+                                <p>Docker &middot; AWS Cloud &middot; Gunicorn</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-info">
+                    <div class="section-label"><i class="bi bi-diagram-3-fill"></i> System Architecture</div>
+                    <h3>Built with Modern<br>Software Practices</h3>
+                    <p>
+                        EduTrack Pro follows a modular, layered architecture designed for scalability, security, and maintainability.
+                        Each module is independently developed and tested.
+                    </p>
+                    <ul class="arch-list">
+                        <li><i class="bi bi-check-circle-fill"></i> Modular Django app structure</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Secure authentication with CSRF protection</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Role-based access control via custom User model</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Containerized with Docker for easy deployment</li>
+                        <li><i class="bi bi-check-circle-fill"></i> AWS-ready for cloud hosting</li>
+                        <li><i class="bi bi-check-circle-fill"></i> SQLite database (production-ready swap to PostgreSQL)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roles -->
+    <section class="roles" id="roles">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><i class="bi bi-people-fill"></i> User Roles</div>
+                <h2 class="section-title">Designed for Everyone</h2>
+                <p class="section-subtitle">
+                    Three distinct roles with tailored interfaces and permissions to serve every stakeholder.
+                </p>
+            </div>
+
+            <div class="roles-grid">
+                <div class="role-card">
+                    <div class="role-avatar student"><i class="bi bi-person-fill"></i></div>
+                    <h3>Student</h3>
+                    <p>Browse courses, submit assignments, and track your academic progress in one place.</p>
+                    <ul class="role-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Enrol in courses</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Submit assignments</li>
+                        <li><i class="bi bi-check-circle-fill"></i> View grades & feedback</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Receive notifications</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Download course materials</li>
+                    </ul>
+                </div>
+                <div class="role-card">
+                    <div class="role-avatar instructor"><i class="bi bi-person-workspace"></i></div>
+                    <h3>Instructor</h3>
+                    <p>Create courses, manage content, grade submissions, and communicate with students.</p>
+                    <ul class="role-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Create & manage courses</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Upload assignments & materials</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Grade student submissions</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Post announcements</li>
+                        <li><i class="bi bi-check-circle-fill"></i> View enrolment analytics</li>
+                    </ul>
+                </div>
+                <div class="role-card">
+                    <div class="role-avatar admin"><i class="bi bi-shield-lock-fill"></i></div>
+                    <h3>Administrator</h3>
+                    <p>Oversee the entire platform with system-wide analytics and user management tools.</p>
+                    <ul class="role-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Platform-wide dashboard</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Manage all users</li>
+                        <li><i class="bi bi-check-circle-fill"></i> View system statistics</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Access Django admin panel</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Monitor all courses</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-card">
+                <h2>Ready to Transform Your Learning Experience?</h2>
+                <p>Join EduTrack Pro today and experience seamless academic management.</p>
+                <div class="hero-ctas">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-accent btn-large">
+                        <i class="bi bi-person-plus-fill"></i> Create Free Account
+                    </a>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-large">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand">
+                        <i class="bi bi-mortarboard-fill"></i> EduTrack Pro
+                    </div>
+                    <p class="footer-text" style="margin-top:0.5rem;">&copy; 2026 EduTrack Pro. Smart Course Management System.</p>
+                </div>
+                <div class="footer-stack">
+                    <span class="footer-stack-badge"><i class="bi bi-filetype-py"></i> Django</span>
+                    <span class="footer-stack-badge"><i class="bi bi-database"></i> SQLite</span>
+                    <span class="footer-stack-badge"><i class="bi bi-box"></i> Docker</span>
+                    <span class="footer-stack-badge"><i class="bi bi-cloud"></i> AWS</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Scroll animations
+        const observerOptions = { threshold: 0.15 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .role-card, .arch-layer').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.5s ease';
+            observer.observe(el);
+        });
+
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+            const links = document.querySelector('.nav-links');
+            links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+            links.style.flexDirection = 'column';
+            links.style.position = 'absolute';
+            links.style.top = '100%';
+            links.style.left = '0';
+            links.style.right = '0';
+            links.style.background = 'rgba(15,23,42,0.95)';
+            links.style.padding = '1rem 2rem';
+            links.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+        });
+    </script>
+
+</body>
+</html>

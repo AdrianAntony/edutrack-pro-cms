@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - EduTrack Pro{% endblock %}
+{% block page_title %}Courses{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2 class="section-title">All Courses</h2>
+    {% if user.role == 'instructor' %}
+    <a href="{% url 'courses:course_create' %}" class="btn btn-primary-custom">
+        <i class="bi bi-plus-lg"></i> Create Course
+    </a>
+    {% endif %}
+</div>
+
+{% if courses %}
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-md-6 col-lg-4 animate-in">
+        <div class="course-card">
+            <div class="course-card-banner {% if course.pk in enrolled_course_ids %}enrolled{% endif %}"></div>
+            <div class="course-card-body">
+                <div class="course-card-code">{{ course.code }}</div>
+                <h3 class="course-card-title">{{ course.title }}</h3>
+                <p class="course-card-desc">{{ course.description|truncatewords:25 }}</p>
+                <div class="course-card-meta">
+                    <span><i class="bi bi-person"></i> {{ course.instructor.get_full_name|default:course.instructor.username }}</span>
+                    <span><i class="bi bi-people"></i> {{ course.enrolled_count }}/{{ course.max_students }}</span>
+                    <span><i class="bi bi-star"></i> {{ course.credits }} Credits</span>
+                </div>
+            </div>
+            <div class="course-card-footer">
+                <a href="{% url 'courses:course_detail' pk=course.pk %}" class="btn btn-outline-custom btn-sm-custom">View Details</a>
+                {% if user.role == 'student' %}
+                    {% if course.pk in enrolled_course_ids %}
+                        <span class="badge-status badge-graded"><i class="bi bi-check-circle me-1"></i>Enrolled</span>
+                    {% else %}
+                        <a href="{% url 'courses:course_enrol' pk=course.pk %}" class="btn btn-success-custom btn-sm-custom">Enrol</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-journal-x"></i>
+    <h3>No courses available</h3>
+    <p>Check back later for new courses.</p>
+</div>
+{% endif %}
+{% endblock %}

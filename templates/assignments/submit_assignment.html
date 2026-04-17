@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Assignment - EduTrack Pro{% endblock %}
+{% block page_title %}Submit Assignment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="form-card animate-in">
+            <h2>{% if existing %}Resubmit{% else %}Submit{% endif %} Assignment</h2>
+            <p class="form-subtitle">
+                <strong>{{ assignment.title }}</strong> &mdash; {{ course.code }}<br>
+                <small class="text-muted">Due: {{ assignment.due_date|date:"M d, Y H:i" }} &bull; Max Marks: {{ assignment.max_marks }}</small>
+            </p>
+
+            {% if existing %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                You already submitted on {{ existing.submitted_at|date:"M d, Y H:i" }}. Uploading will replace your previous submission.
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-upload"></i> {% if existing %}Resubmit{% else %}Submit{% endif %}
+                    </button>
+                    <a href="{% url 'assignments:assignment_detail' pk=assignment.pk %}" class="btn btn-outline-custom">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

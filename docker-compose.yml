@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: edutrack_pro
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - sqlite_data:/app/data
+      - media_data:/app/media
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-sja((yf8$$28r9l=#u2vx!s^uooh7j@e=3sx+$$z+y_#3qs_*+8c
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
+  media_data:

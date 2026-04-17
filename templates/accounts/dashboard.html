@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - EduTrack Pro{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Student Dashboard -->
+{% if user.role == 'student' %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-book-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_courses }}</h3>
+                <p>Enrolled Courses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-file-earmark-check-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_submissions }}</h3>
+                <p>Submissions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_grades }}</h3>
+                <p>Grades Received</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- My Courses -->
+    <div class="col-lg-7 animate-in">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-book me-2"></i>My Courses</span>
+                <a href="{% url 'courses:course_list' %}" class="btn btn-sm-custom btn-outline-custom">Browse All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if enrolled_courses %}
+                <div class="list-group list-group-flush">
+                    {% for course in enrolled_courses %}
+                    <a href="{% url 'courses:course_detail' pk=course.pk %}" class="list-group-item list-group-item-action d-flex align-items-center py-3 px-4">
+                        <div class="me-3" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--primary-500),var(--primary-700));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.75rem;">
+                            {{ course.code|truncatechars:4 }}
+                        </div>
+                        <div>
+                            <div class="fw-semibold" style="color:var(--gray-900);">{{ course.title }}</div>
+                            <small class="text-muted">{{ course.instructor.get_full_name|default:course.instructor.username }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <h3>No courses yet</h3>
+                    <p>Browse available courses and enrol to get started.</p>
+                    <a href="{% url 'courses:course_list' %}" class="btn btn-primary-custom mt-3">Browse Courses</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Assignments -->
+    <div class="col-lg-5 animate-in">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history me-2"></i>Pending Assignments
+            </div>
+            <div class="card-body p-0">
+                {% if pending_assignments %}
+                <div class="list-group list-group-flush">
+                    {% for assignment in pending_assignments %}
+                    <a href="{% url 'assignments:assignment_detail' pk=assignment.pk %}" class="list-group-item list-group-item-action py-3 px-4">
+                        <div class="fw-semibold" style="color:var(--gray-900);font-size:0.9rem;">{{ assignment.title }}</div>
+                        <small class="text-muted">{{ assignment.course.code }} &bull; Due: {{ assignment.due_date|date:"M d, Y H:i" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-check-circle"></i>
+                    <p>All caught up! No pending assignments.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Grades -->
+        {% if recent_grades %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-trophy me-2"></i>Recent Grades
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for grade in recent_grades %}
+                    <div class="list-group-item py-3 px-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.9rem;color:var(--gray-900);">{{ grade.assignment.title }}</div>
+                            <small class="text-muted">{{ grade.assignment.course.code }}</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold" style="color:var(--primary-600);">{{ grade.marks }}/{{ grade.assignment.max_marks }}</div>
+                            <span class="grade-badge grade-{{ grade.letter_grade|lower|first }}" style="width:auto;height:auto;padding:2px 8px;font-size:0.7rem;">{{ grade.letter_grade }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Instructor Dashboard -->
+{% elif user.role == 'instructor' %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-book-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_courses }}</h3>
+                <p>My Courses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-file-earmark-text-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_assignments }}</h3>
+                <p>Assignments</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ pending_submissions|length }}</h3>
+                <p>Pending Grading</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- My Courses -->
+    <div class="col-lg-7 animate-in">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-book me-2"></i>My Courses</span>
+                <a href="{% url 'courses:course_create' %}" class="btn btn-sm-custom btn-primary-custom">
+                    <i class="bi bi-plus-lg"></i> New Course
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if courses %}
+                <div class="list-group list-group-flush">
+                    {% for course in courses %}
+                    <a href="{% url 'courses:course_detail' pk=course.pk %}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-3 px-4">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--primary-500),var(--primary-700));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.75rem;">
+                                {{ course.code|truncatechars:4 }}
+                            </div>
+                            <div>
+                                <div class="fw-semibold" style="color:var(--gray-900);">{{ course.title }}</div>
+                                <small class="text-muted">{{ course.student_count }} student{{ course.student_count|pluralize }}</small>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-journal-plus"></i>
+                    <h3>No courses yet</h3>
+                    <p>Create your first course to get started.</p>
+                    <a href="{% url 'courses:course_create' %}" class="btn btn-primary-custom mt-3">Create Course</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Submissions to Grade -->
+    <div class="col-lg-5 animate-in">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-hourglass-split me-2"></i>Submissions to Grade
+            </div>
+            <div class="card-body p-0">
+                {% if pending_submissions %}
+                <div class="list-group list-group-flush">
+                    {% for submission in pending_submissions %}
+                    <a href="{% url 'grades:grade_submission' submission_pk=submission.pk %}" class="list-group-item list-group-item-action py-3 px-4">
+                        <div class="fw-semibold" style="font-size:0.9rem;color:var(--gray-900);">{{ submission.assignment.title }}</div>
+                        <small class="text-muted">
+                            {{ submission.student.get_full_name|default:submission.student.username }} &bull;
+                            {{ submission.submitted_at|date:"M d, Y" }}
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-check-circle"></i>
+                    <p>All submissions have been graded!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Dashboard -->
+{% elif user.role == 'admin' %}
+<div class="row g-4 mb-4">
+    <div class="col-md-2 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_users }}</h3>
+                <p>Total Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_students }}</h3>
+                <p>Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon info">
+                <i class="bi bi-person-workspace"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_instructors }}</h3>
+                <p>Instructors</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-book-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_courses }}</h3>
+                <p>Courses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <i class="bi bi-file-earmark-text-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_assignments }}</h3>
+                <p>Assignments</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 animate-in">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-file-earmark-check-fill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_submissions }}</h3>
+                <p>Submissions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6 animate-in">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-people me-2"></i>Recent Users
+            </div>
+            <div class="card-body p-0">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ u.get_full_name|default:u.username }}</div>
+                                <small class="text-muted">{{ u.email }}</small>
+                            </td>
+                            <td><span class="badge-role badge-{{ u.role }}">{{ u.get_role_display }}</span></td>
+                            <td><small class="text-muted">{{ u.date_joined|date:"M d, Y" }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 animate-in">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-book me-2"></i>Recent Courses
+            </div>
+            <div class="card-body p-0">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Instructor</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in recent_courses %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ c.title }}</div>
+                                <small class="text-muted">{{ c.code }}</small>
+                            </td>
+                            <td>{{ c.instructor.get_full_name|default:c.instructor.username }}</td>
+                            <td><small class="text-muted">{{ c.created_at|date:"M d, Y" }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
